@@ -65,7 +65,7 @@ async function generateArticlePages() {
     const safeUrl = escapeHtml(articleUrl);
     const socialPreviewImage =
       article.id === "ef3373f5-0f4a-4704-9a48-fd6134d7f95e"
-        ? "https://pvfaqatutspdjgpkiznr.supabase.co/storage/v1/object/public/media/covers/Meja%20Belajar%20Melawan%20Prokrastinasi.jpg"
+        ? "https://jejak-nongkrong-web.pages.dev/previews/Meja%20Belajar%20Melawan%20Prokrastinasi.jpg"
         : article.cover_image_url;
 
     const safeImage = socialPreviewImage ? escapeHtml(socialPreviewImage) : "";
