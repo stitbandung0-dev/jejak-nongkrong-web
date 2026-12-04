@@ -113,10 +113,28 @@ async function generateArticlePages() {
     }
 
     const canonicalTag = `<link rel="canonical" href="${safeUrl}" />`;
+    const isOptimizedPreview =
+      article.id === "ef3373f5-0f4a-4704-9a48-fd6134d7f95e";
+
     const imageTags = safeImage
       ? `
     <meta property="og:image" content="${safeImage}" />
-    <meta name="twitter:image" content="${safeImage}" />`
+    ${
+      isOptimizedPreview
+        ? `
+    <meta property="og:image:secure_url" content="${safeImage}" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1672" />
+    <meta property="og:image:height" content="941" />
+    <meta property="og:image:alt" content="${safeTitle}" />`
+        : ""
+    }
+    <meta name="twitter:image" content="${safeImage}" />
+    ${
+      isOptimizedPreview
+        ? `<meta name="twitter:image:alt" content="${safeTitle}" />`
+        : ""
+    }`
       : "";
 
     html = html.replace(
