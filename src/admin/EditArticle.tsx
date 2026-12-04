@@ -1,280 +1,260 @@
-
-import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { supabase } from '../lib/supabase'
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { supabase } from "../lib/supabase";
 
 type Category = {
-  id: string
-  name: string
-}
+  id: string;
+  name: string;
+};
 
 type Author = {
-  id: string
-  name: string
-}
+  id: string;
+  name: string;
+};
 
 type ContentSection = {
-  heading: string
-  paragraph: string
-}
+  heading: string;
+  paragraph: string;
+};
 
 type ArticleData = {
-  id: string
-  title: string
-  slug: string
-  excerpt: string
-  body: string
-  category_id: string | null
-  author_id: string | null
-  cover_image_url: string
-  sources: { title: string; url: string }[]
-  status: string
-  instagram_url: string
-  facebook_url: string
-  youtube_url: string
-  tiktok_url: string
-}
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  seo_title: string;
+  seo_description: string;
+  body: string;
+  category_id: string | null;
+  author_id: string | null;
+  cover_image_url: string;
+  sources: { title: string; url: string }[];
+  status: string;
+  instagram_url: string;
+  facebook_url: string;
+  youtube_url: string;
+  tiktok_url: string;
+};
 
 function EditArticle() {
-  const { id } = useParams()
-  const navigate = useNavigate()
+  const { id } = useParams();
+  const navigate = useNavigate();
 
-  const [categories, setCategories] = useState<Category[]>([])
-  const [authors, setAuthors] = useState<Author[]>([])
-  const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
-  const [uploading, setUploading] = useState(false)
-  const [message, setMessage] = useState('')
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [authors, setAuthors] = useState<Author[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [message, setMessage] = useState("");
 
-  const [title, setTitle] = useState('')
-  const [slug, setSlug] = useState('')
-  const [excerpt, setExcerpt] = useState('')
+  const [title, setTitle] = useState("");
+  const [slug, setSlug] = useState("");
+  const [excerpt, setExcerpt] = useState("");
+  const [seoTitle, setSeoTitle] = useState("");
+  const [seoDescription, setSeoDescription] = useState("");
   const [body, setBody] = useState<ContentSection[]>([
-    { heading: '', paragraph: '' },
-  ])
-  const [categoryId, setCategoryId] = useState('')
-  const [authorId, setAuthorId] = useState('')
-  const [coverImage, setCoverImage] = useState<File | null>(null)
-  const [coverPreview, setCoverPreview] = useState('')
-  const [existingCoverUrl, setExistingCoverUrl] = useState('')
-  const [removeCover, setRemoveCover] = useState(false)
-  const [sources, setSources] = useState<string[]>([''])
-  const [status, setStatus] = useState('draft')
+    { heading: "", paragraph: "" },
+  ]);
+  const [categoryId, setCategoryId] = useState("");
+  const [authorId, setAuthorId] = useState("");
+  const [coverImage, setCoverImage] = useState<File | null>(null);
+  const [coverPreview, setCoverPreview] = useState("");
+  const [existingCoverUrl, setExistingCoverUrl] = useState("");
+  const [removeCover, setRemoveCover] = useState(false);
+  const [sources, setSources] = useState<string[]>([""]);
+  const [status, setStatus] = useState("draft");
 
-  const [instagramUrl, setInstagramUrl] = useState('')
-  const [facebookUrl, setFacebookUrl] = useState('')
-  const [youtubeUrl, setYoutubeUrl] = useState('')
-  const [tiktokUrl, setTiktokUrl] = useState('')
+  const [instagramUrl, setInstagramUrl] = useState("");
+  const [facebookUrl, setFacebookUrl] = useState("");
+  const [youtubeUrl, setYoutubeUrl] = useState("");
+  const [tiktokUrl, setTiktokUrl] = useState("");
 
   useEffect(() => {
     async function fetchData() {
       if (!id) {
-        setMessage('ID artikel tidak ditemukan.')
-        setLoading(false)
-        return
+        setMessage("ID artikel tidak ditemukan.");
+        setLoading(false);
+        return;
       }
 
-      const [articleResult, categoryResult, authorResult] =
-        await Promise.all([
-          supabase
-            .from('articles')
-            .select('*')
-            .eq('id', id)
-            .single(),
+      const [articleResult, categoryResult, authorResult] = await Promise.all([
+        supabase.from("articles").select("*").eq("id", id).single(),
 
-          supabase
-            .from('categories')
-            .select('id, name')
-            .order('sort_order'),
+        supabase.from("categories").select("id, name").order("sort_order"),
 
-          supabase
-            .from('authors')
-            .select('id, name')
-            .order('name'),
-        ])
+        supabase.from("authors").select("id, name").order("name"),
+      ]);
 
-      if (
-        articleResult.error ||
-        categoryResult.error ||
-        authorResult.error
-      ) {
+      if (articleResult.error || categoryResult.error || authorResult.error) {
         setMessage(
           articleResult.error?.message ||
-          categoryResult.error?.message ||
-          authorResult.error?.message ||
-          'Gagal mengambil data artikel.'
-        )
-        setLoading(false)
-        return
+            categoryResult.error?.message ||
+            authorResult.error?.message ||
+            "Gagal mengambil data artikel.",
+        );
+        setLoading(false);
+        return;
       }
 
-      const article = articleResult.data as ArticleData
+      const article = articleResult.data as ArticleData;
 
-      setTitle(article.title || '')
-      setSlug(article.slug || '')
-      setExcerpt(article.excerpt || '')
-      setCategoryId(article.category_id || '')
-      setAuthorId(article.author_id || '')
-      setStatus(article.status || 'draft')
+      setTitle(article.title || "");
+      setSlug(article.slug || "");
+      setExcerpt(article.excerpt || "");
+      setSeoTitle(article.seo_title || "");
+      setSeoDescription(article.seo_description || "");
+      setCategoryId(article.category_id || "");
+      setAuthorId(article.author_id || "");
+      setStatus(article.status || "draft");
 
-      setExistingCoverUrl(article.cover_image_url || '')
+      setExistingCoverUrl(article.cover_image_url || "");
 
-      setInstagramUrl(article.instagram_url || '')
-      setFacebookUrl(article.facebook_url || '')
-      setYoutubeUrl(article.youtube_url || '')
-      setTiktokUrl(article.tiktok_url || '')
+      setInstagramUrl(article.instagram_url || "");
+      setFacebookUrl(article.facebook_url || "");
+      setYoutubeUrl(article.youtube_url || "");
+      setTiktokUrl(article.tiktok_url || "");
 
-      let parsedBody: ContentSection[] = []
+      let parsedBody: ContentSection[] = [];
 
       try {
-        const parsed = JSON.parse(article.body || '[]')
+        const parsed = JSON.parse(article.body || "[]");
 
         if (Array.isArray(parsed)) {
-          parsedBody = parsed
+          parsedBody = parsed;
         }
       } catch {
-        parsedBody = []
+        parsedBody = [];
       }
 
       setBody(
         parsedBody.length
           ? parsedBody
-          : [{ heading: '', paragraph: article.body || '' }]
-      )
+          : [{ heading: "", paragraph: article.body || "" }],
+      );
 
       const articleSources = Array.isArray(article.sources)
         ? article.sources
-        : []
+        : [];
 
       setSources(
         articleSources.length
-          ? articleSources.map((source) => source.url || '')
-          : ['']
-      )
+          ? articleSources.map((source) => source.url || "")
+          : [""],
+      );
 
-      setCategories(categoryResult.data || [])
-      setAuthors(authorResult.data || [])
-      setLoading(false)
+      setCategories(categoryResult.data || []);
+      setAuthors(authorResult.data || []);
+      setLoading(false);
     }
 
-    fetchData()
-  }, [id])
+    fetchData();
+  }, [id]);
 
   function makeSlug(value: string) {
     return value
       .toLowerCase()
       .trim()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '')
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
   }
 
   function updateSection(
     index: number,
     field: keyof ContentSection,
-    value: string
+    value: string,
   ) {
     setBody((current) =>
       current.map((section, i) =>
-        i === index ? { ...section, [field]: value } : section
-      )
-    )
+        i === index ? { ...section, [field]: value } : section,
+      ),
+    );
   }
 
-  function handleCoverChange(
-    e: React.ChangeEvent<HTMLInputElement>
-  ) {
-    const file = e.target.files?.[0]
-    if (!file) return
+  function handleCoverChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-    const allowedTypes = [
-      'image/jpeg',
-      'image/png',
-      'image/webp',
-    ]
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
     if (!allowedTypes.includes(file.type)) {
-      alert('Format gambar harus JPG, PNG, atau WebP.')
-      e.target.value = ''
-      return
+      alert("Format gambar harus JPG, PNG, atau WebP.");
+      e.target.value = "";
+      return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      alert('Ukuran gambar maksimal 5 MB.')
-      e.target.value = ''
-      return
+      alert("Ukuran gambar maksimal 5 MB.");
+      e.target.value = "";
+      return;
     }
 
     if (coverPreview) {
-      URL.revokeObjectURL(coverPreview)
+      URL.revokeObjectURL(coverPreview);
     }
 
-    setCoverImage(file)
-    setCoverPreview(URL.createObjectURL(file))
-    setRemoveCover(false)
+    setCoverImage(file);
+    setCoverPreview(URL.createObjectURL(file));
+    setRemoveCover(false);
   }
 
-  async function handleSubmit(
-    e: React.FormEvent<HTMLFormElement>
-  ) {
-    e.preventDefault()
-    setMessage('')
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setMessage("");
 
-    if (!id) return
+    if (!id) return;
 
     if (!categoryId || !authorId) {
-      setMessage('Silakan pilih kategori dan penulis.')
-      return
+      setMessage("Silakan pilih kategori dan penulis.");
+      return;
     }
 
     if (!body.some((section) => section.paragraph.trim())) {
-      setMessage('Isi minimal satu paragraf artikel.')
-      return
+      setMessage("Isi minimal satu paragraf artikel.");
+      return;
     }
 
-    setSaving(true)
+    setSaving(true);
 
     try {
-      let updatedCoverUrl = removeCover ? '' : existingCoverUrl
+      let updatedCoverUrl = removeCover ? "" : existingCoverUrl;
 
       if (coverImage) {
-        setUploading(true)
+        setUploading(true);
 
         const fileExt =
-          coverImage.name.split('.').pop()?.toLowerCase() || 'jpg'
+          coverImage.name.split(".").pop()?.toLowerCase() || "jpg";
 
-        const filePath = `covers/${crypto.randomUUID()}.${fileExt}`
+        const filePath = `covers/${crypto.randomUUID()}.${fileExt}`;
 
         const { error: uploadError } = await supabase.storage
-          .from('media')
+          .from("media")
           .upload(filePath, coverImage, {
-            cacheControl: '3600',
+            cacheControl: "3600",
             upsert: false,
             contentType: coverImage.type,
-          })
+          });
 
-        if (uploadError) throw uploadError
+        if (uploadError) throw uploadError;
 
-        const { data } = supabase.storage
-          .from('media')
-          .getPublicUrl(filePath)
+        const { data } = supabase.storage.from("media").getPublicUrl(filePath);
 
-        updatedCoverUrl = data.publicUrl
+        updatedCoverUrl = data.publicUrl;
       }
 
-      const cleanBody = body.filter(
-        (section) => section.paragraph.trim()
-      )
+      const cleanBody = body.filter((section) => section.paragraph.trim());
 
       const cleanSources = sources
         .filter((source) => source.trim())
-        .map((url) => ({ title: url, url }))
+        .map((url) => ({ title: url, url }));
 
       const { error } = await supabase
-        .from('articles')
+        .from("articles")
         .update({
           title: title.trim(),
           slug: makeSlug(slug || title),
           excerpt: excerpt.trim(),
+          seo_title: seoTitle.trim(),
+          seo_description: seoDescription.trim(),
           body: JSON.stringify(cleanBody),
           category_id: categoryId,
           author_id: authorId,
@@ -286,31 +266,27 @@ function EditArticle() {
           tiktok_url: tiktokUrl.trim(),
           status,
           published_at:
-            status === 'published'
-              ? new Date().toISOString()
-              : null,
+            status === "published" ? new Date().toISOString() : null,
           updated_at: new Date().toISOString(),
         })
-        .eq('id', id)
+        .eq("id", id);
 
-      if (error) throw error
+      if (error) throw error;
 
-      setMessage('Artikel berhasil diperbarui!')
-      setTimeout(() => navigate('/admin/artikel'), 1000)
+      setMessage("Artikel berhasil diperbarui!");
+      setTimeout(() => navigate("/admin/artikel"), 1000);
     } catch (error) {
       setMessage(
-        error instanceof Error
-          ? error.message
-          : 'Gagal memperbarui artikel.'
-      )
+        error instanceof Error ? error.message : "Gagal memperbarui artikel.",
+      );
     } finally {
-      setSaving(false)
-      setUploading(false)
+      setSaving(false);
+      setUploading(false);
     }
   }
 
   if (loading) {
-    return <p>Memuat data artikel...</p>
+    return <p>Memuat data artikel...</p>;
   }
 
   return (
@@ -327,9 +303,7 @@ function EditArticle() {
           <Link to="/admin/artikel" className="active">
             Kelola Artikel
           </Link>
-          <Link to="/admin/tambah-artikel">
-            Tambah Artikel
-          </Link>
+          <Link to="/admin/tambah-artikel">Tambah Artikel</Link>
           <Link to="/">Lihat Website ↗</Link>
         </nav>
 
@@ -351,10 +325,7 @@ function EditArticle() {
 
         {message && <p>{message}</p>}
 
-        <form
-          className="article-editor-form"
-          onSubmit={handleSubmit}
-        >
+        <form className="article-editor-form" onSubmit={handleSubmit}>
           <label>Judul Artikel</label>
           <input
             value={title}
@@ -374,6 +345,30 @@ function EditArticle() {
             value={excerpt}
             onChange={(e) => setExcerpt(e.target.value)}
             required
+          />
+          <div className="editor-divider">
+            <h2>Pengaturan SEO</h2>
+            <p>
+              Atur judul dan deskripsi yang digunakan oleh mesin pencari seperti
+              Google.
+            </p>
+          </div>
+
+          <label>SEO Title</label>
+          <input
+            type="text"
+            value={seoTitle}
+            onChange={(e) => setSeoTitle(e.target.value)}
+            placeholder="Judul SEO artikel (opsional)"
+            maxLength={60}
+          />
+
+          <label>SEO Description</label>
+          <textarea
+            value={seoDescription}
+            onChange={(e) => setSeoDescription(e.target.value)}
+            placeholder="Deskripsi SEO artikel (opsional)"
+            maxLength={160}
           />
 
           <label>Kategori</label>
@@ -422,12 +417,12 @@ function EditArticle() {
                 type="button"
                 onClick={() => {
                   if (coverPreview) {
-                    URL.revokeObjectURL(coverPreview)
+                    URL.revokeObjectURL(coverPreview);
                   }
 
-                  setCoverPreview('')
-                  setCoverImage(null)
-                  setRemoveCover(true)
+                  setCoverPreview("");
+                  setCoverImage(null);
+                  setRemoveCover(true);
                 }}
               >
                 Hapus Gambar
@@ -447,7 +442,7 @@ function EditArticle() {
               <input
                 value={section.heading}
                 onChange={(e) =>
-                  updateSection(index, 'heading', e.target.value)
+                  updateSection(index, "heading", e.target.value)
                 }
               />
 
@@ -456,7 +451,7 @@ function EditArticle() {
                 rows={6}
                 value={section.paragraph}
                 onChange={(e) =>
-                  updateSection(index, 'paragraph', e.target.value)
+                  updateSection(index, "paragraph", e.target.value)
                 }
               />
 
@@ -464,9 +459,7 @@ function EditArticle() {
                 <button
                   type="button"
                   onClick={() =>
-                    setBody((current) =>
-                      current.filter((_, i) => i !== index)
-                    )
+                    setBody((current) => current.filter((_, i) => i !== index))
                   }
                 >
                   Hapus Bagian
@@ -478,10 +471,7 @@ function EditArticle() {
           <button
             type="button"
             onClick={() =>
-              setBody((current) => [
-                ...current,
-                { heading: '', paragraph: '' },
-              ])
+              setBody((current) => [...current, { heading: "", paragraph: "" }])
             }
           >
             + Tambah Bagian
@@ -499,8 +489,8 @@ function EditArticle() {
               onChange={(e) =>
                 setSources((current) =>
                   current.map((item, i) =>
-                    i === index ? e.target.value : item
-                  )
+                    i === index ? e.target.value : item,
+                  ),
                 )
               }
               placeholder="https://sumber-referensi.com"
@@ -509,9 +499,7 @@ function EditArticle() {
 
           <button
             type="button"
-            onClick={() =>
-              setSources((current) => [...current, ''])
-            }
+            onClick={() => setSources((current) => [...current, ""])}
           >
             + Tambah Sumber
           </button>
@@ -554,25 +542,22 @@ function EditArticle() {
           />
 
           <label>Status Artikel</label>
-          <select
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-          >
+          <select value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="draft">Simpan sebagai Draft</option>
             <option value="published">Terbitkan Artikel</option>
           </select>
 
           <button type="submit" disabled={saving || uploading}>
             {uploading
-              ? 'Mengunggah Gambar...'
+              ? "Mengunggah Gambar..."
               : saving
-                ? 'Menyimpan Perubahan...'
-                : 'Simpan Perubahan'}
+                ? "Menyimpan Perubahan..."
+                : "Simpan Perubahan"}
           </button>
         </form>
       </main>
     </div>
-  )
+  );
 }
 
-export default EditArticle
+export default EditArticle;

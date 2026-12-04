@@ -21,6 +21,8 @@ type ArticleSource = {
 type Article = {
   id: string
   title: string
+  seo_title: string
+  seo_description: string
   excerpt: string
   body: string
   cover_image_url: string
@@ -129,6 +131,130 @@ function ArticleDetail() {
 
     fetchArticle()
   }, [id])
+    // SEO DINAMIS PER ARTIKEL
+  useEffect(() => {
+    if (!article) return
+    const previousTitle = document.title
+
+const metaSelectors = [
+  'meta[name="description"]',
+  'meta[property="og:type"]',
+  'meta[property="og:site_name"]',
+  'meta[property="og:title"]',
+  'meta[property="og:description"]',
+  'meta[property="og:url"]',
+  'meta[property="og:image"]',
+  'meta[name="twitter:card"]',
+  'meta[name="twitter:title"]',
+  'meta[name="twitter:description"]',
+  'meta[name="twitter:image"]',
+]
+
+const previousMeta = metaSelectors.map((selector) => {
+  const element = document.head.querySelector(
+    selector
+  ) as HTMLMetaElement | null
+
+  return {
+    selector,
+    element,
+    content: element?.content,
+  }
+})
+
+const previousCanonical = document.head.querySelector(
+  'link[rel="canonical"]'
+) as HTMLLinkElement | null
+
+const previousCanonicalHref = previousCanonical?.href
+
+    const seoTitle =
+      article.seo_title?.trim() ||
+      `${article.title} | Jejak Nongkrong`
+
+    const seoDescription =
+      article.seo_description?.trim() ||
+      article.excerpt?.trim() ||
+      'Baca cerita menarik dan temukan hal baru bersama Jejak Nongkrong.'
+
+    const canonicalUrl = window.location.origin + window.location.pathname
+
+    document.title = seoTitle
+
+    function setMeta(
+      attribute: 'name' | 'property',
+      key: string,
+      content: string
+    ) {
+      let element = document.head.querySelector(
+        `meta[${attribute}="${key}"]`
+      ) as HTMLMetaElement | null
+
+      if (!element) {
+        element = document.createElement('meta')
+        element.setAttribute(attribute, key)
+        document.head.appendChild(element)
+      }
+
+      element.content = content
+    }
+
+    setMeta('name', 'description', seoDescription)
+
+    // Open Graph
+    setMeta('property', 'og:type', 'article')
+    setMeta('property', 'og:site_name', 'Jejak Nongkrong')
+    setMeta('property', 'og:title', seoTitle)
+    setMeta('property', 'og:description', seoDescription)
+    setMeta('property', 'og:url', canonicalUrl)
+
+    // Twitter Card
+    setMeta(
+      'name',
+      'twitter:card',
+      article.cover_image_url ? 'summary_large_image' : 'summary'
+    )
+    setMeta('name', 'twitter:title', seoTitle)
+    setMeta('name', 'twitter:description', seoDescription)
+
+    if (article.cover_image_url) {
+      setMeta('property', 'og:image', article.cover_image_url)
+      setMeta('name', 'twitter:image', article.cover_image_url)
+    }
+
+    // Canonical URL
+    let canonical = document.head.querySelector(
+      'link[rel="canonical"]'
+    ) as HTMLLinkElement | null
+
+    if (!canonical) {
+      canonical = document.createElement('link')
+      canonical.rel = 'canonical'
+      document.head.appendChild(canonical)
+    }
+
+    canonical.href = canonicalUrl
+    return () => {
+  document.title = previousTitle
+
+  previousMeta.forEach(({ selector, element, content }) => {
+    const current = document.head.querySelector(selector)
+
+    if (element && content !== undefined) {
+      element.content = content
+    } else {
+      current?.remove()
+    }
+  })
+
+  if (previousCanonical && previousCanonicalHref) {
+    previousCanonical.href = previousCanonicalHref
+  } else {
+    previousCanonical?.remove()
+  }
+}
+  }, [article])
+  
 
   async function handleShare() {
     if (!article) return
