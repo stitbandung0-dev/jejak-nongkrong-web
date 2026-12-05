@@ -82,9 +82,8 @@ async function generateArticlePages() {
       datePublished: article.published_at,
       dateModified: article.updated_at || article.published_at,
       publisher: {
-        "@type": "Organization",
-        name: "Jejak Nongkrong",
-      },
+  "@id": `${siteUrl}/#organization`,
+},
     };
 
     if (socialPreviewImage) {
