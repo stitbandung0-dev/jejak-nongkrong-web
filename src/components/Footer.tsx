@@ -4,9 +4,17 @@ function Footer() {
   return (
     <footer id="tentang">
       <Link className="brand" to="/" aria-label="Jejak Nongkrong - Beranda">
-        <img src="/logo-jejak-nongkrong.webp" alt="Logo Jejak Nongkrong" />
-        <span>JEJAK NONGKRONG.</span>
-      </Link>
+  <img
+    className="brand-icon"
+    src="/logo-jejak-nongkrong.webp"
+    alt="Logo Jejak Nongkrong"
+  />
+  <img
+    className="brand-wordmark"
+    src="/jejak-nongkrong-wordmark.png"
+    alt="Jejak Nongkrong"
+  />
+</Link>
 
       <p>Ngobrol Santai, Menelusuri Hal yang Tak Banyak Diketahui.</p>
 
