@@ -95,6 +95,30 @@ async function generateArticlePages() {
     <script type="application/ld+json">
     ${JSON.stringify(articleSchema).replace(/</g, "\\u003c")}
     </script>`;
+        // Structured Data: BreadcrumbList
+    const breadcrumbSchema = {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Beranda",
+          "item": `${siteUrl}/`,
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": article.title,
+          "item": articleUrl,
+        },
+      ],
+    };
+
+    const breadcrumbSchemaTag = `
+    <script type="application/ld+json">
+    ${JSON.stringify(breadcrumbSchema).replace(/</g, "\\u003c")}
+    </script>`;
 
     let html = template;
 
@@ -164,9 +188,9 @@ async function generateArticlePages() {
       : "";
 
     html = html.replace(
-      "</head>",
-      `    ${canonicalTag}${imageTags}${articleSchemaTag}\n  </head>`,
-    );
+  "</head>",
+  `    ${canonicalTag}${imageTags}${articleSchemaTag}${breadcrumbSchemaTag}\n  </head>`,
+);
 
     const outputDirectory = path.join(
       articlesDirectory,
@@ -177,6 +201,7 @@ async function generateArticlePages() {
 
     await writeFile(path.join(outputDirectory, "index.html"), html, "utf8");
   }
+  
 
   console.log(
     `Prerender berhasil: ${(articles || []).length} halaman artikel dibuat.`,
