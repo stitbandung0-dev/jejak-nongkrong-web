@@ -1,16 +1,14 @@
-
-import { Link } from 'react-router-dom'
+import { Link } from "react-router-dom";
 
 function Footer() {
   return (
     <footer id="tentang">
-      <Link className="brand" to="/">
-        JEJAK <span>NONGKRONG.</span>
+      <Link className="brand" to="/" aria-label="Jejak Nongkrong - Beranda">
+        <img src="/logo-jejak-nongkrong.webp" alt="Logo Jejak Nongkrong" />
+        <span>JEJAK NONGKRONG.</span>
       </Link>
 
-      <p>
-        Ngobrol Santai, Menelusuri Hal yang Tak Banyak Diketahui.
-      </p>
+      <p>Ngobrol Santai, Menelusuri Hal yang Tak Banyak Diketahui.</p>
 
       <nav className="footer-nav">
         <Link to="/">Beranda</Link>
@@ -21,11 +19,9 @@ function Footer() {
         <Link to="/disclaimer">Disclaimer</Link>
       </nav>
 
-      <small>
-        © 2026 Jejak Nongkrong. Semua cerita punya jejak.
-      </small>
+      <small>© 2026 Jejak Nongkrong. Semua cerita punya jejak.</small>
     </footer>
-  )
+  );
 }
 
-export default Footer
+export default Footer;

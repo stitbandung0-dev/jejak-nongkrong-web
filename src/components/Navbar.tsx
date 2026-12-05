@@ -1,11 +1,11 @@
-
-import { Link } from 'react-router-dom'
+import { Link } from "react-router-dom";
 
 function Navbar() {
   return (
     <header className="navbar">
-      <Link className="brand" to="/">
-        JEJAK <span>NONGKRONG.</span>
+      <Link className="brand" to="/" aria-label="Jejak Nongkrong - Beranda">
+        <img src="/logo-jejak-nongkrong.webp" alt="Logo Jejak Nongkrong" />
+        <span>JEJAK NONGKRONG.</span>
       </Link>
 
       <nav>
@@ -16,11 +16,10 @@ function Navbar() {
       </nav>
 
       <Link to="/#artikel" className="search-button">
-        Cari Artikel ↗
+        Cari Artikel
       </Link>
-      
     </header>
-  )
+  );
 }
 
-export default Navbar
+export default Navbar;
