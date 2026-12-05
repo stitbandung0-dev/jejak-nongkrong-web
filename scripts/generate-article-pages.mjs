@@ -69,6 +69,32 @@ async function generateArticlePages() {
         : article.cover_image_url;
 
     const safeImage = socialPreviewImage ? escapeHtml(socialPreviewImage) : "";
+    // Structured Data: Article
+    const articleSchema = {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: article.title,
+      description: description,
+      mainEntityOfPage: {
+        "@type": "WebPage",
+        "@id": articleUrl,
+      },
+      datePublished: article.published_at,
+      dateModified: article.updated_at || article.published_at,
+      publisher: {
+        "@type": "Organization",
+        name: "Jejak Nongkrong",
+      },
+    };
+
+    if (socialPreviewImage) {
+      articleSchema.image = [socialPreviewImage];
+    }
+
+    const articleSchemaTag = `
+    <script type="application/ld+json">
+    ${JSON.stringify(articleSchema).replace(/</g, "\\u003c")}
+    </script>`;
 
     let html = template;
 
@@ -139,7 +165,7 @@ async function generateArticlePages() {
 
     html = html.replace(
       "</head>",
-      `    ${canonicalTag}${imageTags}\n  </head>`,
+      `    ${canonicalTag}${imageTags}${articleSchemaTag}\n  </head>`,
     );
 
     const outputDirectory = path.join(
