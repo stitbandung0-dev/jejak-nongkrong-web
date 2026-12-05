@@ -82,8 +82,8 @@ async function generateArticlePages() {
       datePublished: article.published_at,
       dateModified: article.updated_at || article.published_at,
       publisher: {
-  "@id": `${siteUrl}/#organization`,
-},
+        "@id": `${siteUrl}/#organization`,
+      },
     };
 
     if (socialPreviewImage) {
@@ -94,22 +94,22 @@ async function generateArticlePages() {
     <script type="application/ld+json">
     ${JSON.stringify(articleSchema).replace(/</g, "\\u003c")}
     </script>`;
-        // Structured Data: BreadcrumbList
+    // Structured Data: BreadcrumbList
     const breadcrumbSchema = {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
-      "itemListElement": [
+      itemListElement: [
         {
           "@type": "ListItem",
-          "position": 1,
-          "name": "Beranda",
-          "item": `${siteUrl}/`,
+          position: 1,
+          name: "Beranda",
+          item: `${siteUrl}/`,
         },
         {
           "@type": "ListItem",
-          "position": 2,
-          "name": article.title,
-          "item": articleUrl,
+          position: 2,
+          name: article.title,
+          item: articleUrl,
         },
       ],
     };
@@ -120,6 +120,14 @@ async function generateArticlePages() {
     </script>`;
 
     let html = template;
+    // Hapus canonical bawaan homepage dari template
+    html = html.replace(/<link\s+rel="canonical"[^>]*\/>/g, "");
+
+    // Hapus metadata gambar bawaan homepage
+    html = html.replace(
+      /<meta\s+(?:property="og:image(?::(?:secure_url|type|width|height|alt))?"|name="twitter:image(?::alt)?")[^>]*\/>/g,
+      "",
+    );
 
     const replacements = [
       [/<title>[\s\S]*?<\/title>/, `<title>${safeTitle}</title>`],
@@ -187,9 +195,9 @@ async function generateArticlePages() {
       : "";
 
     html = html.replace(
-  "</head>",
-  `    ${canonicalTag}${imageTags}${articleSchemaTag}${breadcrumbSchemaTag}\n  </head>`,
-);
+      "</head>",
+      `    ${canonicalTag}${imageTags}${articleSchemaTag}${breadcrumbSchemaTag}\n  </head>`,
+    );
 
     const outputDirectory = path.join(
       articlesDirectory,
@@ -200,7 +208,6 @@ async function generateArticlePages() {
 
     await writeFile(path.join(outputDirectory, "index.html"), html, "utf8");
   }
-  
 
   console.log(
     `Prerender berhasil: ${(articles || []).length} halaman artikel dibuat.`,
