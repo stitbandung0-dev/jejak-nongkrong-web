@@ -412,7 +412,7 @@ function AddArticle() {
           {sources.map((source, index) => (
             <input
               key={index}
-              type="url"
+              type="text"
               value={source}
               onChange={(e) => updateSource(index, e.target.value)}
               placeholder="https://sumber-referensi.com"
