@@ -1,117 +1,125 @@
+import "./App.css";
+import { useEffect, useState } from "react";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 
-import './App.css'
-import { useEffect, useState } from 'react'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
+import ArticleCard from "./components/ArticleCard";
 
-import Navbar from './components/Navbar'
-import Footer from './components/Footer'
-import ArticleCard from './components/ArticleCard'
+import { supabase } from "./lib/supabase";
 
-import { supabase } from './lib/supabase'
+import ArticleDetail from "./pages/ArticleDetail";
+import SavedArticles from "./pages/SavedArticles";
+import NotFound from "./pages/NotFound";
+import About from "./pages/About";
+import Contact from "./pages/Contact";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsConditions from "./pages/TermsConditions";
+import Disclaimer from "./pages/Disclaimer";
+import AdminLogin from "./pages/AdminLogin";
 
-import ArticleDetail from './pages/ArticleDetail'
-import NotFound from './pages/NotFound'
-import About from './pages/About'
-import Contact from './pages/Contact'
-import PrivacyPolicy from './pages/PrivacyPolicy'
-import TermsConditions from './pages/TermsConditions'
-import Disclaimer from './pages/Disclaimer'
-import AdminLogin from './pages/AdminLogin'
-
-import Dashboard from './admin/Dashboard'
-import AddArticle from './admin/AddArticle'
-import ManageArticles from './admin/ManageArticles'
-import EditArticle from './admin/EditArticle'
-import ProtectedRoute from './components/ProtectedRoute'
+import Dashboard from "./admin/Dashboard";
+import AddArticle from "./admin/AddArticle";
+import ManageArticles from "./admin/ManageArticles";
+import EditArticle from "./admin/EditArticle";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 type Article = {
-  id: string
-  title: string
-  excerpt: string
-  cover_image_url: string
-  category_id: string | null
-  published_at: string | null
-}
+  id: string;
+  title: string;
+  excerpt: string;
+  cover_image_url: string;
+  category_id: string | null;
+  published_at: string | null;
+   views: number
+};
 
 type Category = {
-  id: string
-  name: string
-}
+  id: string;
+  name: string;
+};
 
 function App() {
-  const [articles, setArticles] = useState<Article[]>([])
-  const [categories, setCategories] = useState<Category[]>([])
-  const [searchTerm, setSearchTerm] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('Semua')
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const [articles, setArticles] = useState<Article[]>([]);
+  const [popularArticles, setPopularArticles] = useState<Article[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("Semua");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     async function fetchPublishedArticles() {
-      setLoading(true)
-      setError('')
+      setLoading(true);
+      setError("");
 
-      const [articleResult, categoryResult] = await Promise.all([
-        supabase
-          .from('articles')
-          .select('id, title, excerpt, cover_image_url, category_id, published_at')
-          .eq('status', 'published')
-          .not('published_at', 'is', null)
-          .lte('published_at', new Date().toISOString())
-          .order('published_at', { ascending: false }),
+      const [articleResult, categoryResult, popularResult] = await Promise.all([
+  supabase
+    .from('articles')
+    .select('id, title, excerpt, cover_image_url, category_id, published_at, views')
+    .eq('status', 'published')
+    .not('published_at', 'is', null)
+    .lte('published_at', new Date().toISOString())
+    .order('published_at', { ascending: false }),
 
-        supabase
-          .from('categories')
-          .select('id, name')
-          .order('sort_order', { ascending: true }),
-      ])
+  supabase
+    .from('categories')
+    .select('id, name')
+    .order('sort_order', { ascending: true }),
 
-      if (articleResult.error || categoryResult.error) {
+  supabase
+    .from('articles')
+    .select('id, title, excerpt, cover_image_url, category_id, published_at, views')
+    .eq('status', 'published')
+    .not('published_at', 'is', null)
+    .lte('published_at', new Date().toISOString())
+    .order('views', { ascending: false })
+    .limit(5),
+])
+      if (articleResult.error || categoryResult.error || popularResult.error) {
         setError(
           articleResult.error?.message ||
-          categoryResult.error?.message ||
-          'Gagal mengambil artikel.'
-        )
+            categoryResult.error?.message ||
+            popularResult.error?.message ||
+            "Gagal mengambil artikel.",
+        );
       } else {
-        setArticles(articleResult.data || [])
-        setCategories(categoryResult.data || [])
+        setArticles(articleResult.data || []);
+        setCategories(categoryResult.data || []);
+        setPopularArticles(popularResult.data || [])
       }
 
-      setLoading(false)
+      setLoading(false);
     }
 
-    fetchPublishedArticles()
-  }, [])
+    fetchPublishedArticles();
+  }, []);
 
   function getCategoryName(categoryId: string | null) {
-    return categories.find(
-      (category) => category.id === categoryId
-    )?.name || 'Tanpa kategori'
+    return (
+      categories.find((category) => category.id === categoryId)?.name ||
+      "Tanpa kategori"
+    );
   }
 
   const availableCategories = [
-    'Semua',
-    ...new Set(
-      articles.map((article) =>
-        getCategoryName(article.category_id)
-      )
-    ),
-  ]
+    "Semua",
+    ...new Set(articles.map((article) => getCategoryName(article.category_id))),
+  ];
 
   const filteredArticles = articles.filter((article) => {
-    const keyword = searchTerm.toLowerCase()
-    const categoryName = getCategoryName(article.category_id)
+    const keyword = searchTerm.toLowerCase();
+    const categoryName = getCategoryName(article.category_id);
 
     const matchesSearch =
       article.title.toLowerCase().includes(keyword) ||
-      categoryName.toLowerCase().includes(keyword)
+      categoryName.toLowerCase().includes(keyword);
 
     const matchesCategory =
-      selectedCategory === 'Semua' ||
-      categoryName === selectedCategory
+      selectedCategory === "Semua" || categoryName === selectedCategory;
 
-    return matchesSearch && matchesCategory
-  })
+    return matchesSearch && matchesCategory;
+  });
 
   return (
     <BrowserRouter>
@@ -126,7 +134,8 @@ function App() {
                 <p className="eyebrow">RUANG CERITA DAN PENGETAHUAN</p>
 
                 <h1>
-                  Setiap Jejak Punya<br />
+                  Setiap Jejak Punya
+                  <br />
                   <em>Cerita.</em>
                 </h1>
 
@@ -160,16 +169,54 @@ function App() {
                     <span>EKSPEDISI PENGETAHUAN</span>
 
                     <h3>
-                      Di Balik Hal-Hal<br />
+                      Di Balik Hal-Hal
+                      <br />
                       yang Belum Kita Ketahui
                     </h3>
 
                     <p>
-                      Jelajahi dunia melalui cerita yang membuka perspektif baru.
+                      Jelajahi dunia melalui cerita yang membuka perspektif
+                      baru.
                     </p>
                   </div>
                 </div>
               </section>
+              <section className="articles popular-articles">
+  <div className="section-heading">
+    <div>
+      <p className="eyebrow">PALING BANYAK DIBACA</p>
+      <h2>Artikel Populer</h2>
+    </div>
+
+    <span>TOP 05</span>
+  </div>
+
+  {loading ? (
+    <p className="empty-search">Memuat artikel populer...</p>
+  ) : popularArticles.length > 0 ? (
+    <div className="article-grid">
+      {popularArticles.map((article) => (
+        <div key={article.id} className="popular-article-item">
+          <ArticleCard
+            id={article.id}
+            category={getCategoryName(article.category_id)}
+            title={article.title}
+            description={article.excerpt}
+            image={article.cover_image_url}
+          />
+
+          <p className="popular-article-views">
+            👁 {article.views.toLocaleString('id-ID')} kali dibaca
+          </p>
+        </div>
+      ))}
+    </div>
+  ) : (
+    <p className="empty-search">
+      Belum ada artikel populer.
+    </p>
+  )}
+</section>
 
               <section className="articles" id="artikel">
                 <div className="section-heading">
@@ -191,7 +238,7 @@ function App() {
                         <button
                           key={category}
                           className={
-                            selectedCategory === category ? 'active' : ''
+                            selectedCategory === category ? "active" : ""
                           }
                           onClick={() => setSelectedCategory(category)}
                         >
@@ -207,9 +254,7 @@ function App() {
                 {loading ? (
                   <p className="empty-search">Memuat artikel...</p>
                 ) : error ? (
-                  <p className="empty-search">
-                    Gagal memuat artikel: {error}
-                  </p>
+                  <p className="empty-search">Gagal memuat artikel: {error}</p>
                 ) : (
                   <>
                     <div className="article-grid">
@@ -240,6 +285,7 @@ function App() {
         />
 
         <Route path="/artikel/:id" element={<ArticleDetail />} />
+        <Route path="/artikel-tersimpan" element={<SavedArticles />} />
         <Route path="/tentang-kami" element={<About />} />
         <Route path="/kontak" element={<Contact />} />
         <Route path="/kebijakan-privasi" element={<PrivacyPolicy />} />
@@ -286,7 +332,7 @@ function App() {
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
-  )
+  );
 }
 
-export default App
+export default App;
