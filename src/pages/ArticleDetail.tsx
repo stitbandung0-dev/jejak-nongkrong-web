@@ -81,6 +81,7 @@ function ArticleDetail() {
   const [error, setError] = useState("");
   const [readingProgress, setReadingProgress] = useState(0);
   const [remainingTime, setRemainingTime] = useState(0);
+  const [hasFinishedReading, setHasFinishedReading] = useState(false);
   const [relatedArticles, setRelatedArticles] = useState<RelatedArticle[]>([]);
   const [previousArticle, setPreviousArticle] =
     useState<ArticleNavigation | null>(null);
@@ -294,6 +295,7 @@ function ArticleDetail() {
       cancelled = true;
     };
   }, [article]);
+
   // READING PROGRESS BAR + WAKTU TERSISA
   useEffect(() => {
     const totalWords = contentSections.reduce((total, section) => {
@@ -301,6 +303,7 @@ function ArticleDetail() {
         .trim()
         .split(/\s+/)
         .filter(Boolean).length;
+
       const paragraphWords = section.paragraph
         .trim()
         .split(/\s+/)
@@ -309,26 +312,54 @@ function ArticleDetail() {
       return total + headingWords + paragraphWords;
     }, 0);
 
+    let maxProgress = 0;
+    let hasCompleted = false;
+
+    setReadingProgress(0);
+    setHasFinishedReading(false);
+    setRemainingTime(Math.ceil((totalWords / 200) * 60));
+
     function updateReadingProgress() {
-      const scrollTop = window.scrollY;
-      const scrollHeight =
-        document.documentElement.scrollHeight - window.innerHeight;
+      const articleContent = document.querySelector(
+        ".article-content",
+      ) as HTMLElement | null;
 
-      const distanceToBottom =
-        document.documentElement.scrollHeight -
-        (window.scrollY + window.innerHeight);
+      if (!articleContent) return;
 
-      const progress =
-        scrollHeight <= 0 || distanceToBottom <= 5
-          ? 100
-          : Math.min(100, Math.max(0, (scrollTop / scrollHeight) * 100));
+      const rect = articleContent.getBoundingClientRect();
 
-      setReadingProgress(progress);
+      const articleTop = rect.top + window.scrollY;
+      const articleHeight = articleContent.offsetHeight;
 
-      const remainingWords = Math.ceil(totalWords * (1 - progress / 100));
+      const maxScroll = Math.max(1, articleHeight - window.innerHeight);
+
+      const rawProgress =
+        articleHeight <= window.innerHeight
+          ? rect.bottom <= window.innerHeight + 5
+            ? 100
+            : 0
+          : Math.min(
+              100,
+              Math.max(0, ((window.scrollY - articleTop) / maxScroll) * 100),
+            );
+
+      // Progres tidak mundur ketika pembaca scroll ke atas
+      maxProgress = Math.max(maxProgress, rawProgress);
+
+      // Selesai hanya ketika penghujung isi artikel tercapai
+      if (rect.bottom <= window.innerHeight + 5) {
+        hasCompleted = true;
+        maxProgress = 100;
+      }
+
+      setReadingProgress(maxProgress);
+      setHasFinishedReading(hasCompleted);
+
+      const remainingWords = Math.ceil(totalWords * (1 - maxProgress / 100));
+
       const seconds = Math.ceil((remainingWords / 200) * 60);
 
-      setRemainingTime(progress >= 100 ? 0 : seconds);
+      setRemainingTime(hasCompleted ? 0 : seconds);
     }
 
     updateReadingProgress();
@@ -344,6 +375,7 @@ function ArticleDetail() {
       window.removeEventListener("resize", updateReadingProgress);
     };
   }, [contentSections]);
+
   // PENGHITUNG KUNJUNGAN ARTIKEL
   useEffect(() => {
     if (!article) return;
@@ -816,7 +848,7 @@ function ArticleDetail() {
             fontWeight: 600,
           }}
         >
-          {remainingTime === 0
+          {hasFinishedReading
             ? "✓ Selesai dibaca"
             : `${
                 Math.floor(remainingTime / 60) > 0
@@ -1038,7 +1070,6 @@ function ArticleDetail() {
                           <button type="submit" disabled={replyLoading}>
                             {replyLoading ? "Mengirim..." : "Kirim Balasan"}
                           </button>
-                          
                         </form>
                       )}
 
@@ -1074,12 +1105,12 @@ function ArticleDetail() {
                                 </button>
                               )}
                               <button
-  type="button"
-  className="comment-report-button"
-  onClick={() => handleReportComment(reply.id)}
->
-  Laporkan
-</button>
+                                type="button"
+                                className="comment-report-button"
+                                onClick={() => handleReportComment(reply.id)}
+                              >
+                                Laporkan
+                              </button>
                             </div>
                           ))}
                         </div>
